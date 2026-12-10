@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # ------------------------------------------------------------------
-#  kelola.sh  -  pengelola card ROM untuk index.html (WorksLab Android)
-#  Pakai:  bash kelola.sh            (index.html di folder yang sama)
-#          bash kelola.sh /path/ke/index.html
+#  kelola.sh  -  pengelola card ROM untuk rom.html (WorksLab Android)
+#  Pakai:  bash kelola.sh            (rom.html di folder yang sama)
+#          bash kelola.sh /path/ke/rom.html
 #          bash kelola.sh --push      (langsung Update Website: commit + push ke GitHub)
 #  Butuh : bash + python3  (Termux: pkg install python)
-#  Backup otomatis disimpan di index.html.bak sebelum setiap perubahan.
+#  Backup otomatis disimpan di rom.html.bak sebelum setiap perubahan.
 # ------------------------------------------------------------------
 PUSH=0; [ "$1" = "--push" ] && { PUSH=1; shift; }
-FILE="${1:-$(cd "$(dirname "$0")" && pwd)/index.html}"
+FILE="${1:-$(cd "$(dirname "$0")" && pwd)/rom.html}"
 DIR="$(dirname "$FILE")"
 [ "$PUSH" = 1 ] || command -v python3 >/dev/null 2>&1 || { echo "python3 belum ada. Termux: pkg install python"; exit 1; }
 [ -f "$FILE" ] || { echo "File tidak ketemu: $FILE"; exit 1; }
@@ -362,7 +362,7 @@ del_card() {
   echo "${B}== Hapus Card ==${N}"; pick_card || return
   echo "${Y}Akan menghapus card nomor $CARD: $(p get "$CARD" name) ($(p get "$CARD" device))${N}"
   read -r -p "Yakin? ketik 'y' untuk hapus: " y
-  [[ "$y" == y ]] && p del "$CARD" && ok "Card dihapus (backup: index.html.bak)." || echo "Dibatalkan."
+  [[ "$y" == y ]] && p del "$CARD" && ok "Card dihapus (backup: rom.html.bak)." || echo "Dibatalkan."
 }
 
 # ---------- 6. Format tanggal ----------
@@ -420,7 +420,7 @@ dirty() { [ -n "$(git -C "$DIR" status --porcelain 2>/dev/null)" ]; }
 
 while true; do
   clear 2>/dev/null
-  echo "${C}${B}WorksLab Android · Kelola index.html${N}"
+  echo "${C}${B}WorksLab Android · Kelola rom.html${N}"
   echo "${C}File: $FILE${N}"; echo
   echo " 1) Add Card"
   echo " 2) Edit Card"

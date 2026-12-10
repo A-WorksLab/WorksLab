@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WorksLab Android</title>
+<meta name="description" content="A personal Android lab for port ROMs, mods and experiments. Starts with Infinix and Transsion devices.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{--bg:#050507;--text:#ecebf5;--muted:#7d7a96;--line:rgba(255,255,255,.09);--a:#a78bfa;--b:#f472b6;--glow:rgba(167,139,250,.3);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -84,187 +85,31 @@ footer{padding:60px 0 calc(40px + env(safe-area-inset-bottom,0px));color:var(--m
 .ls h4{margin:0 0 4px;font:600 11px "JetBrains Mono",monospace;letter-spacing:2px;text-transform:uppercase;color:rgb(var(--ca))}
 .ls ul{margin:0 0 6px;padding-left:16px;color:var(--muted);font-size:13px}
 .btn:focus-visible,.dev:focus-visible,.pj button:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.oc p{margin:8px 0 0;color:var(--muted);font-size:14px}.oc h3{margin-top:6px}
 </style>
 </head>
 <body>
 <div class="glow g1"></div><div class="glow g2"></div>
 <div class="wrap">
-<header><div class="logo">Works<b>Lab</b></div><a class="tg" id="tgl" href="#" target="_blank" rel="noopener">Telegram ↗</a></header>
+<header style="justify-content:flex-end"><div style="display:flex;gap:20px"><a class="tg" href="rom.html">ROMs</a><a class="tg" href="https://t.me/aWorksLab" target="_blank" rel="noopener">Telegram ↗</a></div></header>
 <section class="hero">
-  <div class="kick">Port ROM</div>
+  <div class="kick">Personal Android lab</div>
   <h1>WorksLab<br><em>Android</em></h1>
-  <p class="about" id="about"></p>
-  <div class="meta"><span><b id="n1">0</b>models</span><span><b id="n2">0</b>ports</span><span><b id="n3">0</b>releases</span></div>
-  <div class="crow"><a class="cta" href="#rel">Pick your device</a><a class="cta alt" href="#other">Other Models</a></div>
-  <div class="stage"><div class="phone"><div class="scr"><b id="pt">20:48</b><small id="pd">Sunday, 6 December</small><div class="ap" id="ap"></div></div></div></div>
+  <p class="about">Port ROMs, mods and experiments. It starts with Infinix and Transsion devices but isn’t limited to them. Every release is built and tested personally, kept lightweight and updated regularly.</p>
+  <div class="crow"><a class="cta" href="rom.html">Browse ROMs</a><a class="cta alt" href="https://t.me/aWorksLab" target="_blank" rel="noopener">Join Telegram</a></div>
+  <div class="stage"><div class="phone"><div class="scr"><b id="pt">20:48</b><small id="pd">Sunday, 6 December</small><div class="ap"><div class="app"><i class="bl"></i><span>&nbsp;</span></div><div class="app"><i class="bl"></i><span>&nbsp;</span></div><div class="app"><i class="bl"></i><span>&nbsp;</span></div><div class="app"><i class="bl"></i><span>&nbsp;</span></div><div class="app"><i class="bl"></i><span>&nbsp;</span></div><div class="app"><i class="bl"></i><span>&nbsp;</span></div><div class="app"><i class="bl"></i><span>&nbsp;</span></div><div class="app"><i class="bl"></i><span>&nbsp;</span></div></div></div></div>
 </section>
-
-<div class="lbl" id="rel">Select your device</div>
-<div class="devs" id="devs"></div>
-<div class="pj" id="pj"></div>
-<p class="desc" id="desc"></p>
-<div class="feed" id="feed"></div>
-<div class="lbl" id="other">Other Models</div>
-<div class="devs" id="odevs"></div>
-<div class="pj" id="opj"></div>
-<p class="desc" id="odesc"></p>
-<div class="feed" id="ofeed"></div>
+<div class="lbl">What the lab makes</div>
+<div class="oc"><small>Port ROMs</small><h3>HiOS and XOS builds</h3><p>For the Infinix HOT 50 series. Every release has a flashable zip for recovery and a super image for fastboot.</p></div>
+<div class="oc"><small>Mods</small><h3>Beyond the stock system</h3><p>Tweaks and patches for Transsion phones and other devices.</p></div>
+<div class="oc"><small>Experiments</small><h3>Tried on the bench first</h3><p>The ones that work get a release.</p></div>
+<div class="crow" style="margin-top:22px"><a class="cta" href="rom.html">Pick your device</a></div>
 <footer>WorksLab Android · flash at your own risk</footer>
 </div>
 <script>
-// Project list = the tabs on the site. To add a project, add one line here,
-// then add its ROMs to ROMS using the same project id. Custom colors: see data-project in the CSS.
-var PROJECTS=[
- {id:"HiOS", tag:"Lightweight HiOS ports for Infinix. Regularly updated."},
- {id:"XOS", tag:"XOS ports for Infinix. First build is on the way."}
-];
-
-// Device codes = the chips above the HiOS/XOS tabs. To add a device, add its code here,
-// then give its ROMs device:"CODE". A ROM without device counts as the first one.
-var DEVICES=["X6880","X6881","X6882"];
-// Model name shown under each device code. Edit freely.
-var DEVNAMES={X6880:"HOT 50 Pro+",X6881:"HOT 50 Pro 4G",X6882:"HOT 50 4G"};
-var PHONE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>';
-
-// Replace with your Telegram group link
-var TELEGRAM="https://t.me/aWorksLab";
-
-// "About Us" text under the title. Edit freely.
-var ABOUT="Android WorksLab is a personal Android lab for port ROMs, mods, and experiments. It starts with Infinix and Transsion devices but is not limited to them. Every release is built and tested personally, kept lightweight, and updated regularly. Pick your device below to see its releases.";
-
-// New ROM: copy one { ... } block and edit it. Order is automatic, sorted by date.
-var ROMS = [
- { device:"X6881", project:"HiOS", name:"HiOS 16.3.0", date:"2026-11-28",
-   android:"Android 16", status:"Release", target:"Infinix HOT 50 Pro 4G", base:"Tecno Camon Slim 5G",
-   developer:"Asphyciaa", patch:"2026-08-01", region:"Global -OP",
-   working:["Face Unlock", "Fingerprint On Display", "Double Tap To Wake", "Always On Display"],
-   bug:["I don't know if you find it, please report it immediately."],
-   fixed:["Bypass Charging", "Battery Health Information"],
-   added:["Opening Video On About Phone", "Changing The Backgroun On About Phone", "Opening Video When The Application Is Opened", "Screen Record (90-FPS)", "Dolby AtmosGrill"],
-   note:["First boot takes a little longer because all odex/vdex files were removed to reduce size", "If you find any other bugs, please report them"],
-   links:[
-     {label:"Super image (fastboot)", url:"https://pixeldrain.com/u/trdUTjZe"},
-     {label:"Flashable zip (recovery)", url:"https://pixeldrain.com/u/p2VrHpcc"}
-   ] },
- { device:"X6880", project:"XOS", name:"XOS 16.3.0", date:"2026-11-03",
-   android:"Android 16", status:"Beta-Phase", target:"Infinix HOT 50 Pro+", base:"Infinix HOT 60 Pro+",
-   developer:"IDKdevel", patch:"2026-08-01", region:"Global -OP",
-   working:["Fingerprint-ON-Display", "Face-Unlock", "NFC - Need Test", "Double-To-Wakeup - Need Test"],
-   bug:["Don't know, if you find it, report it to the available group."],
-   fixed:[],
-   added:[],
-   note:["Selinux Status : Permissive"],
-   links:[
-     {label:"Flashable zip (recovery)", url:"https://gofile.io/d/kGaLVfzT"},
-     {label:"Super image (fastboot)", url:"https://gofile.io/d/FA0uQ98j"}
-   ] },
- { device:"X6880", project:"HiOS", name:"HiOS 16.3.0", date:"2026-11-27",
-   android:"Android 16", status:"Release", target:"Infinix HOT 50 Pro+ 4G", base:"Tecno Camon Slim 5G",
-   developer:"Asphyciaa", patch:"2026-08-01", region:"Global -OP",
-   working:["Face Unlock", "Fingerprint on Display", "Double Tap to Wake", "Always On Display"],
-   bug:["I don't know if you find it, please report it immediately."],
-   fixed:["Battery Health Information", "Bypass Charging"],
-   added:["Opening Video On About Phone", "Changing The Backgroun On About Phone", "Opening Video When The Application Is Opened", "Screen Record (90-FPS)", "Dolby AtmosGrill"],
-   note:["First boot takes a little longer because all odex/vdex files were removed to reduce size", "If you find any other bugs, please report them"],
-   links:[
-     {label:"Super image (fastboot)", url:"https://pixeldrain.com/u/i9Sic5uQ"},
-     {label:"Flashable zip (recovery)", url:"https://pixeldrain.com/u/S9djAdEp"}
-   ] },
- { device:"X6881", project:"XOS", name:"XOS 16.3.0", date:"2026-12-05",
-   android:"Android 16", status:"Beta Phase", target:"Infinix HOT 50 Pro+", base:"Infinix HOT 60 Pro+",
-   developer:"IDKdevel", patch:"None", region:"Global-OP",
-   working:["Face Unlock", "Fingerprint On Display", "Double Tap To Wake - Need test", "NFC - Need test", "Always On Display"],
-   bug:["I don't know, what is certain is that if you find it, immediately report it to the available group."],
-   fixed:[],
-   added:[],
-   note:["This ROM still uses Kernel Permissive, therefore use Selinux Permissive"],
-   links:[
-     {label:"Flashable Zip ((Recovery))", url:"https://gofile.io/d/uPNr6YUm"},
-     {label:"Super Image ((Fastboot))", url:"https://gofile.io/d/YPRV4rai"}
-   ] }
-];
-
 var $=function(i){return document.getElementById(i)};
-function fmt(d){var b=["January","February","March","April","May","June","July","August","September","October","November","December"],p=d.split("-");return b[+p[1]-1]+" "+(+p[2])+", "+p[0]}
-function esc(s){return String(s==null?"-":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function okUrl(u){return u&&u!="#"&&!/\/ID_[A-Z]+$/.test(u)&&u.indexOf("YOUR_")<0}
-function by(r){var t=String(r.developer==null?"":r.developer).trim();if(!t||t=="-")return"";return '<span class="by"><i>'+esc(Array.from(t)[0].toUpperCase())+'</i><span>'+esc(t)+'</span></span>'}
-function lb(l){var m=String(l).match(/^(.*?)\s*\((.*)\)\s*$/);return m?[m[1],m[2]]:[l,""]}
-function sec(t,a){return a&&a.length?'<div class="ls"><h4>'+t+' · '+a.length+'</h4><ul>'+a.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':""}
-function acts(r){var a=(r.links||[]).filter(function(x){return okUrl(x.url)}).sort(function(x,y){return(/flash/i.test(y.label)?1:0)-(/flash/i.test(x.label)?1:0)});
- if(!a.length)return'<div class="acts"><span class="btn off">Download link coming soon</span></div>';
- return'<div class="acts" style="--n:'+a.length+'">'+a.map(function(x,i){var l=lb(x.label||"Download");return'<a class="btn'+(i?' s':'')+'" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(l[0])+(l[1]?'<small>'+esc(l[1])+'</small>':'')+'</a>'}).join("")+'</div>'}
-ROMS.sort(function(a,b){return a.date<b.date?1:-1});
-/* ===== MODEL & PORT =====
-   Satu model = satu HP. Tiap model punya daftar port sendiri (HiOS, XOS, HyperOS, apa saja).
-   MODELS = bagian "Select your device", OTHERS = bagian "Other Models" (format sama).
-   Rilis ROM tetap di ROMS: device = code model, project = nama port. */
-var MODELS=[
- {code:"X6880",name:"HOT 50 Pro+",brand:"Infinix",ports:["HiOS","XOS"]},
- {code:"X6881",name:"HOT 50 Pro 4G",brand:"Infinix",ports:["HiOS","XOS"]},
- {code:"X6882",name:"HOT 50 4G",brand:"Infinix",ports:["HiOS","XOS"]}
-];
-var OTHERS=[
- // {code:"CODE",name:"Nama Model",brand:"Brand",ports:["Port 1","Port 2"]}
-];
-var PORTTAG={};PROJECTS.forEach(function(p){PORTTAG[p.id]=p.tag});
-var PCOL={HiOS:"167,139,250|244,114,182",XOS:"96,165,250|45,212,191"};
-function h2r(h){var f=function(n){var k=(n+h/30)%12;return Math.round(255*(.6-.28*Math.max(-1,Math.min(k-3,9-k,1))))};return f(0)+","+f(8)+","+f(4)}
-function pcol(p){if(PCOL[p])return PCOL[p].split("|");var h=0;for(var i=0;i<p.length;i++)h=(h*31+p.charCodeAt(i))%360;return[h2r(h),h2r((h+55)%360)]}
-function portsOf(m){var a=m.ports.slice();ROMS.forEach(function(r){if((r.device||DEVICES[0])==m.code&&a.indexOf(r.project)<0)a.push(r.project)});return a}
-var allP=[];MODELS.concat(OTHERS).forEach(function(m){portsOf(m).forEach(function(p){if(allP.indexOf(p)<0)allP.push(p)})});
-function ab(p){var q=p.replace(/\s+/g,"");return Array.from(q)[0].toUpperCase()+(q[1]||"").toLowerCase()}
-function ico(p){var c=pcol(p);return'<i style="background:linear-gradient(140deg,rgb('+c[0]+'),rgb('+c[1]+'))">'+esc(ab(p))+'</i>'}
-function cardH(r,i){
- var det=sec("Work",r.working)+sec("Bug",r.bug)+sec("Bug fixed",r.fixed)+sec("Added",r.added)+sec("Note",r.note),c=pcol(r.project);
- return'<article class="card" style="--ca:'+c[0]+';--cb:'+c[1]+'" data-p="'+esc(r.project)+'"><div class="ct"><span class="dt'+(i==0?' new':'')+'">'+fmt(r.date)+(i==0?' · LATEST':'')+'</span>'+by(r)+'</div>'
- +'<div class="ver">'+esc(r.name)+'</div><div class="tgt">'+esc(r.target)+'</div>'
- +'<div class="chips">'+[r.android,r.status,r.patch&&r.patch!="-"?"Patch "+r.patch:"",r.region].filter(function(x){return x&&x!="-"}).map(function(x){return'<span class="c">'+esc(x)+'</span>'}).join("")+'</div>'
- +acts(r)+'<details class="mo"><summary>Details &amp; changelog<span>&#9662;</span></summary><div class="mob"><div class="row"><b>Base device</b><span>'+esc(r.base)+'</span></div>'+det+'</div></details></article>'}
-// satu grup = deret model + pill port + daftar kartu. id "" = Select your device, "o" = Other Models
-function Group(L,id,empty){
- var g={dev:L.length?L[0].code:"",cur:""};
- function mdl(c){return L.filter(function(m){return m.code==c})[0]||L[0]}
- g.fix=function(){if(!L.length)return;var ps=portsOf(mdl(g.dev));if(ps.indexOf(g.cur)<0)g.cur=ps[0]};
- g.draw=function(){
-  var f=$(id+"feed");
-  if(!L.length){$(id+"devs").innerHTML="";$(id+"pj").innerHTML="";$(id+"desc").textContent="";f.innerHTML='<div class="empty">'+empty+'</div>';return}
-  g.fix();var m=mdl(g.dev),ps=portsOf(m);
-  $(id+"devs").innerHTML=L.map(function(x){return'<button class="dev'+(x.code===g.dev?' on':'')+'" data-g="'+id+'" data-k="'+esc(x.code)+'"><small>'+esc(x.brand)+'</small><b>'+esc(x.code)+'</b><span>'+esc(x.name)+'</span></button>'}).join("");
-  $(id+"pj").innerHTML=ps.map(function(p){return'<button class="'+(p===g.cur?'on':'')+'" data-g="'+id+'" data-p="'+esc(p)+'">'+esc(p)+'</button>'}).join("");
-  $(id+"desc").textContent=PORTTAG[g.cur]||g.cur+" ports for "+m.brand+" "+m.name+".";
-  var R=ROMS.filter(function(r){return r.project==g.cur&&(r.device||DEVICES[0])==g.dev});
-  f.innerHTML=R.length?R.map(cardH).join(""):'<div class="empty">First '+esc(g.cur)+' release for '+esc(m.name)+' is coming soon. Join the Telegram group to get notified.</div>';
-  if(!id)try{history.replaceState(null,"","?d="+g.dev.toLowerCase()+"&p="+g.cur.toLowerCase())}catch(e){}
- };
- if(L.length)g.cur=portsOf(L[0])[0];
- return g;
-}
-var GM=Group(MODELS,"","No models yet."),GO=Group(OTHERS,"o","Other models coming soon."),qs=new URLSearchParams(location.search);
-MODELS.forEach(function(m){if((qs.get("d")||"").toLowerCase()==m.code.toLowerCase())GM.dev=m.code});
-GM.fix();portsOf(MODELS.filter(function(m){return m.code==GM.dev})[0]).forEach(function(p){if((qs.get("p")||"").toLowerCase()==p.toLowerCase())GM.cur=p});
-$("n1").textContent=MODELS.length+OTHERS.length;$("n2").textContent=allP.length;$("n3").textContent=ROMS.length;
-$("about").textContent=ABOUT;$("tgl").href=TELEGRAM;
-document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.dataset.g===undefined)return;var g=b.dataset.g?GO:GM;
- if(b.dataset.k){g.dev=b.dataset.k;g.fix()}
- if(b.dataset.p)g.cur=b.dataset.p;
- g.draw()});
-// animasi buka/tutup Details & changelog
-document.addEventListener("click",function(e){
- var sm=e.target.closest&&e.target.closest(".mo>summary");if(!sm)return;
- e.preventDefault();var d=sm.parentNode,b=d.querySelector(".mob");if(d._a)return;
- var RM=matchMedia("(prefers-reduced-motion:reduce)").matches,h;
- if(!d.open){d.open=true;d.classList.add("op");if(RM)return;h=b.scrollHeight;
-  d._a=b.animate([{height:"0px",opacity:0},{height:h+"px",opacity:1}],{duration:340,easing:"cubic-bezier(.2,.8,.2,1)"});
-  d._a.onfinish=d._a.oncancel=function(){d._a=null}}
- else{d.classList.remove("op");if(RM){d.open=false;return}h=b.offsetHeight;
-  d._a=b.animate([{height:h+"px",opacity:1},{height:"0px",opacity:0}],{duration:260,easing:"cubic-bezier(.4,0,.2,1)"});
-  d._a.onfinish=function(){d.open=false;d._a=null}}
-});
 function clk(){var n=new Date();$("pt").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("pd").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
-var APPS=OTHERS.map(function(o){return o.name}).slice(0,8);
-$("ap").innerHTML=APPS.map(function(p){return'<div class="app">'+ico(p)+'<span>'+esc(p)+'</span></div>'}).join("")+Array(8-APPS.length+1).join('<div class="app"><i class="bl"></i><span>&nbsp;</span></div>');
-clk();setInterval(clk,15000);GM.draw();GO.draw();
+clk();setInterval(clk,15000);
 </script>
 </body>
 </html>
