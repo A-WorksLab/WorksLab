@@ -4,6 +4,8 @@
 #  Pakai:  bash kelola.sh            (rom.html di folder yang sama)
 #          bash kelola.sh /path/ke/rom.html
 #          bash kelola.sh --push      (langsung Update Website: commit + push ke GitHub)
+#          bash kelola.sh check       (validasi data ROM)
+#          bash kelola.sh shot <#> [url]  (set/hapus screenshot)
 #  Butuh : bash + python3  (Termux: pkg install python)
 #  Backup otomatis disimpan di rom.html.bak sebelum setiap perubahan.
 # ------------------------------------------------------------------
@@ -20,7 +22,7 @@ F = sys.argv[1]; cmd = sys.argv[2]; A = sys.argv[3:]
 T = open(F, encoding="utf-8").read()
 KEYS = ["device","project","name","date","android","status","target","base","developer","patch","region","working","bug","fixed","added","note","links"]
 LISTS = ["working","bug","fixed","added","note"]
-FIELDS = [("name","Nama ROM"),("date","Tanggal"),("device","Model (code)"),("project","Port / project"),("android","Android"),("status","Build type"),("target","Target device"),("base","Base device"),("developer","Developer"),("patch","Security patch"),("region","Region")]
+FIELDS = [("name","Nama ROM"),("date","Tanggal"),("device","Model (code)"),("project","Port / project"),("android","Android"),("status","Build type"),("target","Target device"),("base","Base device"),("developer","Developer"),("patch","Security patch"),("region","Region"),("shot","Screenshot URL")]
 
 def die(m):
     sys.stderr.write(m + "\n"); sys.exit(1)
@@ -80,7 +82,7 @@ def gen_obj(r):
     for k in LISTS: r.setdefault(k, [])
     r.setdefault("links", [])
     g = lambda k: "%s:%s" % (k, js(r.get(k, "")))
-    ex = [k for k in r if k not in KEYS]
+    ex = [k for k in r if k not in KEYS and r.get(k) not in ("", None)]
     l = [", ".join(g(k) for k in ("device","project","name","date")) + ",",
          ", ".join(g(k) for k in ("android","status","target","base")) + ",",
          ", ".join(g(k) for k in ("developer","patch","region")) + ","]
@@ -183,12 +185,18 @@ elif cmd == "ports":
         if r.get("device") == A[0] and r.get("project") not in out: out.append(r.get("project"))
     print("\n".join(out))
 elif cmd == "add":
-    d, pj, nm, dt, an, st, tg, bs, dv, pa, rg = A
-    ROMS.append({"device": d, "project": pj, "name": nm, "date": parse_date(dt), "android": an, "status": st, "target": tg, "base": bs,
-                 "developer": dv, "patch": pa, "region": rg, "working": [], "bug": [], "fixed": [], "added": [], "note": [], "links": []})
-    save(); print(len(ROMS))
+    d, pj, nm, dt, an, st, tg, bs, dv, pa, rg = A[:11]
+    ob = {"device": d, "project": pj, "name": nm, "date": parse_date(dt), "android": an, "status": st, "target": tg, "base": bs,
+          "developer": dv, "patch": pa, "region": rg, "working": [], "bug": [], "fixed": [], "added": [], "note": [], "links": []}
+    if len(A) > 11 and A[11].strip(): ob["shot"] = A[11].strip()
+    ROMS.append(ob); save(); print(len(ROMS))
 elif cmd == "set":
     r = card(A[0]); k = A[1]; r[k] = parse_date(A[2]) if k == "date" else A[2]; save()
+elif cmd == "shot":
+    r = card(A[0])
+    if len(A) > 1 and A[1].strip(): r["shot"] = A[1].strip()
+    else: r.pop("shot", None)
+    save(); print("ok")
 elif cmd == "del":
     i = idx(A[0], len(ROMS)); ROMS.pop(i); save()
 elif cmd == "items":
@@ -210,6 +218,51 @@ elif cmd == "setlink":
     L = card(A[0]).setdefault("links", []); L[idx(A[1], len(L))] = {"label": A[2], "url": A[3]}; save()
 elif cmd == "dellink":
     L = card(A[0]).setdefault("links", []); L.pop(idx(A[1], len(L))); save()
+elif cmd == "check":
+    errs = []
+    all_codes = []
+    codes = {}
+    for g in ("MODELS", "OTHERS"):
+        try:
+            a, b = span(g)
+            for m in js2json(T[a:b]):
+                c = m.get("code", "")
+                all_codes.append(c)
+                if c: codes[c] = g
+        except Exception as e:
+            errs.append("%s gagal dibaca: %s" % (g, e))
+    dups = [c for c in set(all_codes) if all_codes.count(c) > 1]
+    if dups: errs.append("code model duplikat: " + ", ".join(dups))
+    projs = set()
+    try:
+        ps, pe = span("PROJECTS")
+        for pr in js2json(T[ps:pe]): projs.add(pr.get("id", ""))
+    except Exception: pass
+    for g in ("MODELS", "OTHERS"):
+        try:
+            a, b = span(g)
+            for m in js2json(T[a:b]):
+                for pp in m.get("ports", []): projs.add(pp)
+        except Exception: pass
+    seen = {}
+    for i, r in enumerate(ROMS, 1):
+        nm = r.get("name", "?"); dv = r.get("device", ""); pj = r.get("project", "")
+        for f in ("device", "project", "name", "date"):
+            if not r.get(f): errs.append("card %d (%s): field '%s' kosong" % (i, nm, f))
+        try: datetime.date.fromisoformat(r.get("date", ""))
+        except Exception: errs.append("card %d (%s): tanggal invalid '%s'" % (i, nm, r.get("date", "")))
+        if dv and dv not in codes: errs.append("card %d (%s): device '%s' tidak ada di MODELS/OTHERS" % (i, nm, dv))
+        if pj and pj not in projs: errs.append("card %d (%s): project '%s' tidak ada di PROJECTS/ports" % (i, nm, pj))
+        k = (dv, pj, nm, r.get("date", ""))
+        if k in seen: errs.append("card %d (%s): duplikat dengan card %d" % (i, nm, seen[k]))
+        else: seen[k] = i
+        for j, lk in enumerate(r.get("links", []), 1):
+            if not lk.get("label") or not lk.get("url"):
+                errs.append("card %d (%s): link #%d tidak lengkap" % (i, nm, j))
+    if not errs: print("OK: %d card, %d model valid" % (len(ROMS), len(all_codes)))
+    else:
+        for e in errs: print("  ! " + e)
+        sys.exit(1)
 elif cmd == "datefmt":
     m = re.search(r"function fmt\(d\)\{[^\n]*", T)
     if not m: die("Fungsi fmt() tidak ketemu di file.")
@@ -258,7 +311,7 @@ pick_sec() {
 # ---------- 1. Add Card ----------
 add_card() {
   echo "${B}== Add Card ==${N}"
-  local models dev pj nm dt an st tg bs dv pa rg n
+  local models dev pj nm dt an st tg bs dv pa rg n sh
   mapfile -t models < <(p models)
   if ((${#models[@]})); then
     echo "Model yang ada:"; for i in "${!models[@]}"; do IFS='|' read -r c nm lb <<<"${models[$i]}"; echo " $((i+1))) $c  ($nm) · $lb"; done
@@ -282,7 +335,8 @@ add_card() {
   ask "Developer" "-" dv
   ask "Security patch" "-" pa
   ask "Region" "-" rg
-  n=$(p add "$dev" "$pj" "$nm" "$dt" "$an" "$st" "$tg" "$bs" "$dv" "$pa" "$rg") || { err "Gagal menambah card."; return; }
+  read -r -p "Screenshot URL (kosong = skip): " sh
+  n=$(p add "$dev" "$pj" "$nm" "$dt" "$an" "$st" "$tg" "$bs" "$dv" "$pa" "$rg" "$sh") || { err "Gagal menambah card."; return; }
   ok "Card #$n ditambahkan."
   echo "Link download (kosongkan label kalau sudah selesai):"
   local lb ur
@@ -378,7 +432,7 @@ date_fmt() {
   esac
 }
 
-# ---------- 7. Kelola Model (Select your device / Other Models) ----------
+# ---------- 7. Kelola Model ----------
 manage_models() {
   echo "${B}== Kelola Model ==${N}"
   echo " 1) Select your device"; echo " 2) Other Models"
@@ -404,7 +458,7 @@ manage_models() {
   done
 }
 
-# ---------- 8. Update Website (push ke GitHub) ----------
+# ---------- 8. Update Website ----------
 update_website() {
   echo "${B}== Update Website ==${N}"
   command -v git >/dev/null 2>&1 || { err "git belum ada. Termux: pkg install git"; return 1; }
@@ -415,8 +469,18 @@ update_website() {
   else git -C "$DIR" commit -q -m "Update website $(date '+%d-%m-%Y %H:%M')" || { err "Commit gagal. Cek git config user.name / user.email."; return 1; }; fi
   if git -C "$DIR" push -u origin "$(git -C "$DIR" branch --show-current)"; then ok "Website ter-update ke GitHub."; else err "Push gagal. Cek koneksi, token, atau remote origin."; return 1; fi
 }
+
+# ---------- 9. Check data ----------
+check_data() {
+  echo "${B}== Check Data ROM ==${N}"
+  p check || err "Ditemukan masalah — lihat pesan di atas."
+}
+
 dirty() { [ -n "$(git -C "$DIR" status --porcelain 2>/dev/null)" ]; }
 [ "$PUSH" = 1 ] && { update_website; exit $?; }
+# CLI langsung: check / shot
+[ "$1" = "check" ] && { p check; exit $?; }
+[ "$1" = "shot" ] && { shift; p shot "$@"; exit $?; }
 
 while true; do
   clear 2>/dev/null
@@ -430,6 +494,7 @@ while true; do
   echo " 6) Ubah format tanggal (DD-MM-YYYY)"
   echo " 7) Kelola Model (Select your device / Other Models)"
   echo " 8) Update Website (push ke GitHub)"
+  echo " 9) Check Data ROM"
   echo " 0) Keluar"; echo
   read -r -p "Pilih: " m; echo
   case "$m" in
@@ -441,6 +506,7 @@ while true; do
     6) date_fmt; pause ;;
     7) manage_models; pause ;;
     8) update_website; pause ;;
+    9) check_data; pause ;;
     0|q) if dirty; then read -r -p "Ada perubahan yang belum di-push. Update Website sekarang? [y/N] " y; [[ "$y" =~ ^[yY]$ ]] && update_website; fi; exit 0 ;;
     *) err "Pilihan tidak ada."; sleep 1 ;;
   esac

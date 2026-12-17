@@ -281,7 +281,8 @@ var ROMS = [
    developer:"IDKdevel", patch:"2026-08-01", region:"Global-OP",
    working:["Fingerprint On Display", "Face Unlock", "NFC - Need Test", "Double Tap To Wake - Need Test"],
    bug:["Don't know, if you find it, report it to the available group."],
-   fixed:[], added:[],
+   fixed:[],
+   added:[],
    note:["Selinux Status : Permissive"],
    links:[
      {label:"Flashable zip (recovery)", url:"https://gofile.io/d/kGaLVfzT"},
@@ -304,7 +305,8 @@ var ROMS = [
    developer:"IDKdevel", patch:"", region:"Global-OP",
    working:["Face Unlock", "Fingerprint On Display", "Double Tap To Wake - Need test", "NFC - Need test", "Always On Display"],
    bug:["I don't know, what is certain is that if you find it, immediately report it to the available group."],
-   fixed:[], added:[],
+   fixed:[],
+   added:[],
    note:["This ROM still uses Kernel Permissive, therefore use Selinux Permissive"],
    links:[
      {label:"Flashable Zip (Recovery)", url:"https://gofile.io/d/uPNr6YUm"},
@@ -331,14 +333,23 @@ var ROMS = [
    note:["Selinux Enforcing", "File Super.img"],
    links:[
      {label:"Super (Fastbootd)", url:"https://buzzheavier.com/upsgcqk1fkh0"}
-   ] }
+   ] },
+ { device:"X6882", project:"XOS", name:"XOS 17.0.0", date:"2006-12-25",
+   android:"Android 17", status:"Beta", target:"Infinix HOT 50 4G", base:"Infinix NOTE 70 5G",
+   developer:"Asphyciaa", patch:"", region:"Global-OP",
+   working:[],
+   bug:[],
+   fixed:[],
+   added:[],
+   note:[],
+   links:[] }
 ];
 ROMS.sort(function(a,b){return a.date<b.date?1:-1});
 
 var MODELS=[
- {code:"X6880",name:"HOT 50 Pro+",brand:"Infinix",ports:["HiOS","XOS"]},
- {code:"X6881",name:"HOT 50 Pro 4G",brand:"Infinix",ports:["HiOS","XOS"]},
- {code:"X6882",name:"HOT 50 4G",brand:"Infinix",ports:["HiOS","XOS"]}
+ {code:"X6880",name:"HOT 50 Pro+",brand:"Infinix",ports:["HiOS", "XOS"]},
+ {code:"X6881",name:"HOT 50 Pro 4G",brand:"Infinix",ports:["HiOS", "XOS"]},
+ {code:"X6882",name:"HOT 50 4G",brand:"Infinix",ports:["HiOS", "XOS"]}
 ];
 var OTHERS=[
  // {code:"CODE",name:"Nama Model",brand:"Brand",ports:["Port 1","Port 2"]}
